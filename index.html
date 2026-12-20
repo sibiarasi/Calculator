@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simple Calculator</title>
+<meta name="claude:search" content="A simple calculator that adds, subtracts, multiplies and divides two numbers. Type two numbers, tap a round cream operation button and press equals to see the answer. Hand-drawn look: a chocolate brown calculator with wobbly edges on a streaky pale yellow crayon background.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --paper:#fde7a3; --body:#432529; --edge:#1b0309; --cream:#fcdca8; --text:#fbe3b0; --dark:#2d0f14;
+  --bad:#ffb4a0; color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100vh; color:var(--dark);
+  background-color:var(--paper);
+  background-image:
+    repeating-linear-gradient(118deg,rgba(255,255,255,.38) 0 7px,transparent 7px 31px),
+    repeating-linear-gradient(112deg,rgba(255,196,90,.30) 0 12px,transparent 12px 47px),
+    repeating-linear-gradient(124deg,rgba(255,255,255,.22) 0 3px,transparent 3px 19px);
+  font-family:"Gaegu","Patrick Hand","Comic Sans MS","Chalkboard SE",cursive; font-size:20px; line-height:1.25;
+}
+main{max-width:400px; margin:0 auto; padding:28px 16px 56px}
+h1{margin:0 0 14px; text-align:center; font-weight:700; font-size:clamp(2.1rem,10vw,2.9rem); line-height:1; color:var(--edge)}
+
+/* hand-drawn pieces: the shape is drawn on ::before and wobbled by an SVG filter, so the text stays sharp */
+.r{position:relative; isolation:isolate}
+.r::before{content:""; position:absolute; inset:0; z-index:-1; background:var(--fill,var(--edge)); border-radius:var(--rad,22px); filter:url(#rough2)}
+
+.calc{position:relative; isolation:isolate; padding:38px 30px 34px; display:grid; gap:14px}
+.calc::before{
+  content:""; position:absolute; inset:0; z-index:-1; background:var(--body); border:15px solid var(--edge);
+  border-radius:54px; filter:url(#rough);
+}
+.scr{--rad:20px; padding:12px 18px 14px; min-height:132px; text-align:right; color:var(--text); display:flex; flex-direction:column; justify-content:flex-end}
+.hint{margin:0; opacity:.75; font-size:1.15rem}
+.eq{margin:0; opacity:.8; font-size:1.3rem; overflow-wrap:anywhere}
+.val{margin:0; font-weight:700; font-size:3.3rem; line-height:1; overflow-wrap:anywhere}
+.val.err{font-size:1.7rem; line-height:1.1; color:var(--bad)}
+
+.nums{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.nums label{display:block; color:var(--text); font-size:1.1rem; margin:0 0 2px 6px}
+.inp{--rad:26px}
+.inp input{
+  width:100%; font:inherit; font-weight:700; font-size:1.9rem; color:var(--text); background:transparent;
+  border:0; padding:6px 14px; text-align:center; height:64px; -moz-appearance:textfield;
+}
+.inp input::placeholder{color:var(--text); opacity:.4}
+.inp input::-webkit-outer-spin-button,.inp input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.inp:focus-within::before{filter:url(#rough2) drop-shadow(0 0 0 #fff); outline:0}
+.inp:focus-within{outline:3px dashed var(--cream); outline-offset:3px; border-radius:26px}
+
+.ops{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+button{font:inherit; border:0; background:none; color:var(--dark); cursor:pointer; padding:0}
+.op{--fill:var(--cream); --rad:50%; aspect-ratio:1; font-weight:700; font-size:2.7rem; line-height:1; display:grid; place-items:center; transition:transform .1s}
+.op:hover{transform:rotate(-6deg) scale(1.05)}
+.op[aria-pressed="true"]{--fill:var(--edge); color:var(--text); transform:scale(.94)}
+.bottom{display:grid; grid-template-columns:3fr 1fr; gap:12px}
+.eqb{--rad:40px; height:76px; color:var(--text); font-weight:700; font-size:2.6rem; line-height:1}
+.eqb:active,.clr:active{transform:scale(.95)}
+.clr{--fill:var(--cream); --rad:50%; aspect-ratio:1; align-self:center; font-weight:700; font-size:1.9rem}
+button:focus-visible{outline:3px dashed var(--cream); outline-offset:3px; border-radius:30px}
+
+@media (prefers-reduced-motion:no-preference){
+  .pop .val{animation:pop .35s cubic-bezier(.3,1.7,.5,1)}
+  @keyframes pop{from{transform:scale(.5); opacity:0}to{transform:none; opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){.op{transition:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <filter id="rough" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="rough2" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+<main>
+  <h1>Simple Calculator</h1>
+
+  <form class="calc" id="f" novalidate>
+    <div class="scr r" id="ans" aria-live="polite">
+      <p class="hint" id="hint">Your answer shows here</p>
+      <p class="eq" id="eq" hidden></p>
+      <p class="val" id="val" hidden></p>
+    </div>
+
+    <div class="nums">
+      <div><label for="a">First number</label><div class="inp r"><input type="number" id="a" step="any" inputmode="decimal" placeholder="0"></div></div>
+      <div><label for="b">Second number</label><div class="inp r"><input type="number" id="b" step="any" inputmode="decimal" placeholder="0"></div></div>
+    </div>
+
+    <div class="ops" role="group" aria-label="Operation">
+      <button class="op r" type="button" data-op="+" aria-pressed="false" aria-label="Add">+</button>
+      <button class="op r" type="button" data-op="-" aria-pressed="false" aria-label="Subtract">&minus;</button>
+      <button class="op r" type="button" data-op="*" aria-pressed="false" aria-label="Multiply">&times;</button>
+      <button class="op r" type="button" data-op="/" aria-pressed="false" aria-label="Divide">&divide;</button>
+    </div>
+
+    <div class="bottom">
+      <button class="eqb r" type="submit" aria-label="Calculate">=</button>
+      <button class="clr r" id="clear" type="button" aria-label="Clear">C</button>
+    </div>
+  </form>
+</main>
+
+<script>
+(function(){
+  var op=null, $=function(id){return document.getElementById(id)};
+  var sym={"+":"+","-":"\u2212","*":"\u00d7","/":"\u00f7"};
+  var btns=document.querySelectorAll(".op");
+
+  btns.forEach(function(b){
+    b.addEventListener("click",function(){
+      op=b.getAttribute("data-op");
+      btns.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+    });
+  });
+
+  function show(eq,val,err){
+    $("hint").hidden=true;
+    $("eq").hidden=!eq; $("eq").textContent=eq||"";
+    var v=$("val"); v.hidden=false; v.textContent=val; v.className="val"+(err?" err":"");
+    var box=$("ans"); box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+  }
+
+  $("f").addEventListener("submit",function(e){
+    e.preventDefault();
+    var n1=parseFloat($("a").value), n2=parseFloat($("b").value);
+    if(isNaN(n1)||isNaN(n2)){ show("","Enter both numbers.",true); return; }
+    if(!op){ show("","Choose an operation.",true); return; }
+    var r;
+    if(op==="+") r=n1+n2;
+    else if(op==="-") r=n1-n2;
+    else if(op==="*") r=n1*n2;
+    else if(op==="/"){
+      if(n2===0){ show("","Error! Cannot divide by zero.",true); return; }
+      r=n1/n2;
+    } else { show("","Unknown operation!",true); return; }
+    r=parseFloat(r.toPrecision(12));
+    show(n1+" "+sym[op]+" "+n2+" =",String(r),false);
+  });
+
+  $("clear").addEventListener("click",function(){
+    op=null; $("a").value=""; $("b").value="";
+    btns.forEach(function(x){x.setAttribute("aria-pressed","false")});
+    $("hint").hidden=false; $("eq").hidden=true; $("val").hidden=true;
+    $("a").focus();
+  });
+})();
+</script>
+</body>
+</html>
